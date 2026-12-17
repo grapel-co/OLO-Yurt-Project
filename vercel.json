@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "OLO_Studio.html", "use": "@vercel/static" },
+    { "src": "תמונת המציאות.png", "use": "@vercel/static" },
+    { "src": "תמונת המחשה.png", "use": "@vercel/static" },
+    { "src": "Lab/index.html", "use": "@vercel/static" },
+    { "src": "Lab/views/*", "use": "@vercel/static" },
+    { "src": "Lab/Journey.mp4", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "/$1" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
+      ]
+    }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false
+}
