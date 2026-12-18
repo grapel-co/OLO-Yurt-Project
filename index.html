@@ -72,6 +72,13 @@
   .addon-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.2)}
   .addon-overlay.active{opacity:1}
   .addon-overlay img{max-width:92%;max-height:92%;object-fit:contain;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,0.5)}
+  .refs h2{padding:24px 28px 0;margin:0;font-size:18px;color:var(--ink)}
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:24px 28px;background:#fff;border-top:1px solid var(--border)}
+  .ref-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s}
+  .ref-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .ref-card img{width:100%;height:140px;object-fit:cover;display:block}
+  .ref-card figcaption{padding:10px 14px;font-size:13px;color:var(--ink);line-height:1.4}
+  .ref-note{padding:0 28px 24px;font-size:13px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body class="app">
@@ -121,6 +128,18 @@
   <span id="footerText">תמונת המציאות — צילום אותנטי מהשטח · הדמיות מזוויות קבועות · להמחשה בלבד</span>
   <div class="right"><span>OLO</span><span dir="ltr">vercel deploy</span></div>
 </footer>
+
+<section class="refs">
+  <h2>רפרנסים מהשטח — היורט בשער מנשה</h2>
+  <div class="ref-grid">
+    <figure class="ref-card"><img src="מזגן.jpeg" alt="מזגן עילי על קיר העץ"><figcaption>מזגן עילי לבן על קיר העץ בגובה התקרה</figcaption></figure>
+    <figure class="ref-card"><img src="ארונות.jpeg" alt="ארונות קיר בהירים"><figcaption>ארונות קיר בהירים משני צדי החלון המרכזי</figcaption></figure>
+    <figure class="ref-card"><img src="טלוויזיה.JPG" alt="טלוויזיה על הקיר"><figcaption>טלוויזיה תלויה על הקיר הלבן במרכז החלק הקדמי</figcaption></figure>
+    <figure class="ref-card"><img src="מקרן.jpeg" alt="מקרן תלוי"><figcaption>מקרן תלוי מהתקרה — הקרנה על הקיר הלבן האחורי</figcaption></figure>
+    <figure class="ref-card"><img src="עצים-באוף-וואיט.jpeg" alt="קירות עץ באוף-וואיט"><figcaption>קירות היורט צבועים באוף-וואיט (לבן-שמנת בהיר)</figcaption></figure>
+  </div>
+  <p class="ref-note">כל התמונות צולמו בשטח בהיורט בשער מנשה dienen כבסיס לשיפור ההדמיות.</p>
+</section>
 
 <div class="fs-overlay" id="fsOverlay"><img id="fsImg" src=""></div>
 
