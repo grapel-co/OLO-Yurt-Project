@@ -24,6 +24,10 @@ dist/
 build/
 *.zip
 
+# Secrets and Python caches
+.env*
+__pycache__/
+
 # Vercel local state
 .vercel/
 .wrangler/
