@@ -59,10 +59,19 @@
   .hint.show{display:block}
 
   @media(max-width:700px){
-    .controls{bottom:16px;padding:10px 14px;width:calc(100% - 32px);left:16px;transform:none}
+    .controls{bottom:16px;padding:10px 14px;width:calc(100% - 32px);left:16px;transform:none;flex-wrap:wrap}
     .controls button{padding:8px 12px;font-size:12px}
     footer{padding:0 16px}
+    .addons{margin-left:8px}
+    .addons label{font-size:11px}
+    .addons button{padding:5px 9px;font-size:11px}
   }
+  .addons{display:flex;align-items:center;gap:6px;margin-left:10px}
+  .addons label{font-size:12px;color:var(--muted);white-space:nowrap}
+  .addons button{padding:6px 10px;font-size:12px;border-radius:18px}
+  .addon-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.2)}
+  .addon-overlay.active{opacity:1}
+  .addon-overlay img{max-width:92%;max-height:92%;object-fit:contain;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,0.5)}
 </style>
 </head>
 <body class="app">
@@ -79,6 +88,11 @@
       <img id="compareImg" class="compare-img" src="תמונת המציאות.png" alt="השוואה">
       <div class="compare-handle" id="compareHandle"></div>
     </div>
+    <div class="addon-overlay" id="overlayAc"><img src="מזגן.jpeg" alt="מזגן"></div>
+    <div class="addon-overlay" id="overlayCabinets"><img src="ארונות.jpeg" alt="ארונות"></div>
+    <div class="addon-overlay" id="overlayTv"><img src="טלוויזיה.JPG" alt="טלוויזיה"></div>
+    <div class="addon-overlay" id="overlayProjector"><img src="מקרן.jpeg" alt="מקרן"></div>
+    <div class="addon-overlay" id="overlayTrees"><img src="עצים-באוף-וואיט.png" alt="עצים באוף-וואיט"></div>
   </div>
   <div class="hint" id="hint">מציג: <strong id="hintText">תמונת המציאות</strong></div>
 
@@ -91,6 +105,15 @@
     <button id="btnCompare">השוואה</button>
     <button id="btnFullscreen">מסך מלא</button>
     <button id="btnReset">איפוס</button>
+    <span class="divider"></span>
+    <div class="addons">
+      <label>תוספות:</label>
+      <button id="btnAddonAc">מזגן</button>
+      <button id="btnAddonCabinets">ארונות</button>
+      <button id="btnAddonTv">טלוויזיה</button>
+      <button id="btnAddonProjector">מקרן</button>
+      <button id="btnAddonTrees">עצים באוף-וואיט</button>
+    </div>
   </div>
 </main>
 
@@ -203,6 +226,27 @@ window.addEventListener('keydown',e=>{
   if(e.key==='c')toggleCompare(!compare)
   if(e.key==='f')toggleFullscreen()
 })
+
+let activeAddon = null;
+
+function toggleAddon(id) {
+  const overlay = document.getElementById('overlay'+id);
+  if (!overlay) return;
+  if (activeAddon === id) {
+    overlay.classList.remove('active');
+    activeAddon = null;
+  } else {
+    if (activeAddon) document.getElementById('overlay'+activeAddon).classList.remove('active');
+    overlay.classList.add('active');
+    activeAddon = id;
+  }
+}
+
+document.getElementById('btnAddonAc').onclick = () => toggleAddon('Ac');
+document.getElementById('btnAddonCabinets').onclick = () => toggleAddon('Cabinets');
+document.getElementById('btnAddonTv').onclick = () => toggleAddon('Tv');
+document.getElementById('btnAddonProjector').onclick = () => toggleAddon('Projector');
+document.getElementById('btnAddonTrees').onclick = () => toggleAddon('Trees');
 
 setMode('real')
 </script>
