@@ -38,5 +38,20 @@ for v in range(3):
             for light in range(4):
                 assert (PUBLIC / f'Lab/views/{v}{t}{f}{light}.jpg').is_file()
 assert len(list((PUBLIC / 'assets').iterdir())) == 6
-assert 'site-layout-v2' in (PUBLIC / 'index.html').read_text()
-print(f'PASS: {checked} local HTML links; 72 studio views; 6 assets; public-only config')
+assert 'site-layout-v3' in (PUBLIC / 'index.html').read_text()
+from PIL import Image
+render_paths = []
+for view in ('front', 'side'):
+    for light in ('day', 'night'):
+        for display in ('tv', 'projector'):
+            path = PUBLIC / f'realism/{view}_{light}_{display}.webp'
+            assert path.is_file(), path
+            with Image.open(path) as image:
+                assert image.size == (1440, 1000), path
+                image.verify()
+            render_paths.append(path)
+assert len(render_paths) == 8
+assert len(list((PUBLIC / 'realism').glob('*.webp'))) == 8
+assert not list(PUBLIC.rglob('*.blend'))
+assert 'realism-equipment-v1' in (PUBLIC / 'realism.html').read_text()
+print(f'PASS: {checked} local HTML links; 72 legacy views; 6 reference assets; 8 new renders; public-only config')
