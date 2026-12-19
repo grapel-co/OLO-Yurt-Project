@@ -1,57 +1,85 @@
-"""Validate the exact public release tree, including dynamic assets."""
+"""Validate a single-root OLO journey, model groups and local runtime assets."""
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 import json
 import re
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
+REQUIRED_GROUPS = {
+    'Structure', 'Equipment_AC', 'Equipment_Cabinets', 'Equipment_TV',
+    'Equipment_Projector', 'Equipment_Screen', 'Furniture_Seating',
+    'Furniture_Table', 'Lighting_Ceiling', 'Lighting_Wall', 'Lighting_Globes',
+}
 
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
     def handle_starttag(self, tag, attrs):
-        for k, v in attrs:
-            if k in ('src', 'href', 'data-ref') and v:
-                self.urls.append(v)
+        for key, value in attrs:
+            if key in ('src', 'href', 'poster', 'data-ref') and value:
+                self.urls.append(value)
 
-cfg = json.loads((ROOT / 'vercel.json').read_text())
-assert cfg['outputDirectory'] == 'public'
-assert 'builds' not in cfg and 'routes' not in cfg
+config = json.loads((ROOT / 'vercel.json').read_text())
+assert config['outputDirectory'] == 'public'
+assert 'builds' not in config and 'routes' not in config
 checked = 0
 for html in PUBLIC.rglob('*.html'):
-    text = html.read_text()
     parser = Links()
-    parser.feed(text)
+    parser.feed(html.read_text())
     for url in parser.urls:
         if url.startswith(('data:', '#', 'http:', 'https:')):
             continue
         path = unquote(urlsplit(url).path)
-        target = (PUBLIC / path.lstrip('/')) if path.startswith('/') else html.parent / path
+        if not path:
+            continue
+        target = PUBLIC / path.lstrip('/') if path.startswith('/') else html.parent / path
         assert target.exists(), f'{html.relative_to(PUBLIC)}: missing {url}'
         checked += 1
-for v in range(3):
-    for t in range(2):
-        for f in range(3):
-            for light in range(4):
-                assert (PUBLIC / f'Lab/views/{v}{t}{f}{light}.jpg').is_file()
-assert len(list((PUBLIC / 'assets').iterdir())) == 6
-assert 'site-layout-v3' in (PUBLIC / 'index.html').read_text()
-from PIL import Image
-render_paths = []
-for view in ('front', 'side'):
-    for light in ('day', 'night'):
-        for display in ('tv', 'projector'):
-            path = PUBLIC / f'realism/{view}_{light}_{display}.webp'
-            assert path.is_file(), path
-            with Image.open(path) as image:
-                assert image.size == (1440, 1000), path
-                image.verify()
-            render_paths.append(path)
-assert len(render_paths) == 8
-assert len(list((PUBLIC / 'realism').glob('*.webp'))) == 8
+
+main = (PUBLIC / 'index.html').read_text()
+assert 'journey.js' in main and 'journey.css' in main
+for name in ('realism.html', 'OLO_Studio.html', 'Lab/index.html'):
+    data = (PUBLIC / name).read_text()
+    assert len(data) < 3000, f'{name} remains a competing standalone interface'
+    assert 'location.replace' in data or 'http-equiv="refresh"' in data
+assert (PUBLIC / 'media/approach.mp4').stat().st_size > 1000
 assert not list(PUBLIC.rglob('*.blend'))
-assert 'realism-equipment-v1' in (PUBLIC / 'realism.html').read_text()
-print(f'PASS: {checked} local HTML links; 72 legacy views; 6 reference assets; 8 new renders; public-only config')
+importmap_match = re.search(r'<script type="importmap">(.*?)</script>', main, re.S)
+assert importmap_match
+imports = json.loads(importmap_match.group(1))['imports']
+for vendor in (PUBLIC / 'vendor').rglob('*.js'):
+    text = re.sub(r'/\*.*?\*/', '', vendor.read_text(), flags=re.S)
+    text = re.sub(r'^\s*//.*$', '', text, flags=re.M)
+    for spec in re.findall(r'\b(?:import|export)\s+(?:[\w$*{},\s]+\s+from\s+)?[\'\"]([^\'\"]+)[\'\"]', text):
+        if spec.startswith('.'):
+            assert (vendor.parent / spec).is_file(), f'{vendor.name}: missing {spec}'
+        else:
+            resolved = None
+            for prefix, destination in sorted(imports.items(), key=lambda item: -len(item[0])):
+                if spec == prefix or (prefix.endswith('/') and spec.startswith(prefix)):
+                    resolved = PUBLIC / (destination + spec[len(prefix):]).lstrip('/')
+                    break
+            assert resolved and resolved.is_file(), f'Unresolved vendor module {spec}'
+
+model = PUBLIC / 'models/yurt.glb'
+blob = model.read_bytes()
+magic, version, length = struct.unpack_from('<4sII', blob)
+assert magic == b'glTF' and version == 2 and length == len(blob)
+json_length, json_type = struct.unpack_from('<II', blob, 12)
+assert json_type == 0x4E4F534A
+scene = json.loads(blob[20:20 + json_length])
+names = {node.get('name') for node in scene['nodes']}
+assert REQUIRED_GROUPS <= names, REQUIRED_GROUPS - names
+assert all(not image.get('uri') for image in scene.get('images', [])), 'Textures must be embedded'
+assert scene.get('images'), 'Model has no embedded PBR textures'
+assert model.stat().st_size < 30_000_000, 'Model exceeds preview loading budget'
+for angle in range(3):
+    for time in range(2):
+        for furniture in range(3):
+            for light in range(4):
+                assert (PUBLIC / f'Lab/views/{angle}{time}{furniture}{light}.jpg').is_file()
+print(f'PASS: {checked} HTML assets; single root + 3 compatibility aliases; video; GLB {len(blob)} bytes; {len(REQUIRED_GROUPS)} functional groups; local vendor dependencies; 72 archived views')

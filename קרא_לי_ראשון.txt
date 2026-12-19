@@ -1,9 +1,16 @@
-תיקיית העבודה היחידה לאתר: OLO_Yurt_Site
-הקובץ העדכני: public/index.html
-הכתובת הראשית: https://oloverceldeploy.vercel.app/
-הסטודיו המקורי נשאר בכתובת /OLO_Studio והוא דף אחר.
+OLO — אתר אחד, לא כמה ממשקים
 
-כל התמונות והדפים לפריסה נמצאים ב־public בלבד.
-עריכה, בדיקה, commit ו־push למאגר הקיים — בלי חבילות ZIP ובלי פרויקט Vercel חדש.
-הוראות מלאות ב־README.md. מקורות Blender ורפרנסים ב־Documents נשמרו ללא שינוי.
-התיקייה וה־ZIP הישנים נמצאים ב־Desktop/OLO_Archive.
+תיקיית העבודה: C:\Users\PC\Desktop\OLO_Yurt_Site
+קובץ ראשי יחיד: public\index.html
+
+צילום השטח, הדרך אל היורט והתלת־ממד הפנימי נמצאים באותו ממשק.
+הכתובות הישנות מפנות לראשית האתר. HTML ישן נשמר ב־legacy מחוץ לפרסום.
+
+לבדיקה מקומית ב־WSL:
+python scripts/check_release.py
+python scripts/serve_preview.py --port 8767
+ולפתוח http://localhost:8767/
+
+הגרסה המאוחדת מוכנה מקומית אך טרם פורסמה; אין לבלבל את התצוגה המקומית עם האתר הציבורי.
+פרטי בדיקות ב־QA_UNIFIED.md ומפת הקבצים ב־README.md.
+מקורות Blender והרפרנסים ב־Documents נשארו ללא שינוי ולא מיועדים לפריסה.

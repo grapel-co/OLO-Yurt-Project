@@ -4,5 +4,13 @@
   "buildCommand": null,
   "outputDirectory": "public",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {"source": "/realism", "destination": "/", "permanent": false},
+    {"source": "/realism.html", "destination": "/", "permanent": false},
+    {"source": "/OLO_Studio", "destination": "/", "permanent": false},
+    {"source": "/OLO_Studio.html", "destination": "/", "permanent": false},
+    {"source": "/Lab", "destination": "/", "permanent": false},
+    {"source": "/Lab/index.html", "destination": "/", "permanent": false}
+  ]
 }
