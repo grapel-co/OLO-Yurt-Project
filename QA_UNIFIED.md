@@ -1,6 +1,16 @@
-# Unified OLO journey — local QA
+# Unified OLO journey — local and production QA
 
-Status: local release checked; NOT DEPLOYED. This work resumed on an asynchronous delegation completion turn; publication requires a present user turn. No remote push was attempted from this turn.
+Status: DEPLOYED with explicit user authorization. Code release d334b30ffb24135e42329c2ce5932de93690148d at https://oloverceldeploy.vercel.app/ was independently verified after push.
+
+## Production verification
+- Exact content hashes matched local root HTML, application JS/CSS, GLB and all six vendored runtime JS files; HTTP 200.
+- All six old aliases (/realism, /realism.html, /OLO_Studio, /OLO_Studio.html, /Lab, /Lab/index.html) redirect to `/`, with valid query values preserved.
+- Video and GLB byte-range requests returned 206 with the expected bytes.
+- Browser video advanced and ended at 10.5 seconds, automatically entering ready live 3D without changing pathname.
+- All eight day/night × style combinations, four independent object toggles, three screen modes, three viewpoints and directional look control passed on production.
+- Return exterior, direct enter, replay, seeking to 5.2 seconds and video skip passed. At 390px viewport scrollWidth was 390 with 3D controls enabled. No uncaught page errors captured during these interactions.
+- A cold first video/model load buffered before playback; it did proceed and complete. Do not promise instant startup on slow connections.
+- Browser evidence: olo_unified_live_qa.json in the Hermes browser workspace. Test harness selector/API mistakes were corrected; they were not application failures.
 
 ## Artifacts independently checked by parent
 - public/index.html, journey.js, journey.css: one shell, exterior → approach → interactive interior.
@@ -35,7 +45,7 @@ Browser-produced JSON evidence in Hermes browser workspace:
 - olo_unified_controls_qa.json
 - olo_unified_flow_qa.json
 - olo_unified_recovery_qa.json
-The current turn could not copy those reports via execute_code because unattended arbitrary Python was blocked. They remain at their verified workspace paths; no copied files are claimed.
+Local and production reports were copied to `C:\Users\PC\Desktop\OLO_Realism\qa\`, including `olo_unified_live_qa.json`. All four writes were verified. The earlier unattended turn could not copy evidence, but this was completed in the authorized user turn.
 
 ## Limits / next release gates
 Real-time materials are approximations, not a Cycles bake or photographic fidelity claim. Equipment dimensions and placement are provisional; engineering and accessibility not certified. Exterior tour uses the pre-existing modeled approach and a fade into the new interior. Full source renders and Blender masters remain local.

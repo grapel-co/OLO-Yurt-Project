@@ -11,6 +11,6 @@ python scripts/check_release.py
 python scripts/serve_preview.py --port 8767
 ולפתוח http://localhost:8767/
 
-הגרסה המאוחדת מוכנה מקומית אך טרם פורסמה; אין לבלבל את התצוגה המקומית עם האתר הציבורי.
+הגרסה המאוחדת פורסמה ונבדקה בכתובת https://oloverceldeploy.vercel.app/ . הכתובות הישנות מפנות לאותה כתובת ראשית.
 פרטי בדיקות ב־QA_UNIFIED.md ומפת הקבצים ב־README.md.
 מקורות Blender והרפרנסים ב־Documents נשארו ללא שינוי ולא מיועדים לפריסה.
