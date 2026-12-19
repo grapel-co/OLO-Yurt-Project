@@ -26,7 +26,8 @@ Status: local release checked; NOT DEPLOYED. This work resumed on an asynchronou
 ## Static checks
 `python scripts/check_release.py`: PASS (12 HTML assets, single root/compatibility stubs, video, GLB and 11 groups, local dependencies, 72 retained archive images).
 `node --check public/journey.js`: PASS.
-`git diff --check` with cr-at-eol: PASS.
+`git diff --check` with cr-at-eol, excluding unchanged upstream vendor code: PASS. RoomEnvironment has upstream space-before-tab formatting, preserved as distributed.
+A final packaging review caught the generic build/ ignore rule excluding Three.js core modules; explicit vendor exceptions and a --tracked release gate were added before publication.
 Vendor dependency checker ignores documentation comments and validates import-map prefixes; initial false-positive test failures were corrected, not waived.
 
 ## Evidence

@@ -5,6 +5,8 @@ from urllib.parse import unquote, urlsplit
 import json
 import re
 import struct
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
@@ -82,4 +84,9 @@ for angle in range(3):
         for furniture in range(3):
             for light in range(4):
                 assert (PUBLIC / f'Lab/views/{angle}{time}{furniture}{light}.jpg').is_file()
+if '--tracked' in sys.argv:
+    shipped = [str(path.relative_to(ROOT)) for path in PUBLIC.rglob('*') if path.is_file()]
+    result = subprocess.run(['git', 'ls-files', '--error-unmatch', '--', *shipped], cwd=ROOT, text=True, capture_output=True)
+    assert result.returncode == 0, 'Untracked runtime assets:\n' + result.stderr
+    print(f'PASS: all {len(shipped)} public files are in the Git index')
 print(f'PASS: {checked} HTML assets; single root + 3 compatibility aliases; video; GLB {len(blob)} bytes; {len(REQUIRED_GROUPS)} functional groups; local vendor dependencies; 72 archived views')

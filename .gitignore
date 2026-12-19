@@ -22,6 +22,9 @@ Thumbs.db
 *.log
 dist/
 build/
+# Three.js distributes required browser modules in a directory named build.
+!public/vendor/three-0.187.0/build/
+!public/vendor/three-0.187.0/build/*.js
 *.zip
 
 # Secrets and Python caches
