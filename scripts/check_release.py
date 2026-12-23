@@ -44,6 +44,22 @@ for html in PUBLIC.rglob('*.html'):
 
 main = (PUBLIC / 'index.html').read_text()
 assert 'journey.js' in main and 'journey.css' in main
+# Photo-first is the primary presentation; each selectable image is a real shipped asset.
+import hashlib
+assert 'illustrations.js' in main
+assert 'data-presentation="illustration"' in main
+assert len(re.findall(r'<fieldset data-planning-only>', main)) == 6
+illustrations = PUBLIC / 'assets/illustrations'
+manifest = json.loads((illustrations / 'manifest.json').read_text())
+assert manifest['fixed_view'] is True and manifest['time_of_day'] == 'day'
+assert set(manifest['images']) == {'white', 'timberclad'}
+for variant, info in manifest['images'].items():
+    payload = (illustrations / info['file']).read_bytes()
+    assert payload[:4] == b'RIFF' and payload[8:12] == b'WEBP'
+    assert hashlib.sha256(payload).hexdigest() == info['sha256'], variant
+    assert len(payload) == info['bytes'] and len(payload) < 1_000_000
+    assert f'data-image-state="{variant}"' in main
+print('PASS: photo-first; 2 verified AI illustrations; fixed states disclosed; planning controls separated')
 for name in ('realism.html', 'OLO_Studio.html', 'Lab/index.html'):
     data = (PUBLIC / name).read_text()
     assert len(data) < 3000, f'{name} remains a competing standalone interface'
@@ -84,6 +100,8 @@ for angle in range(3):
         for furniture in range(3):
             for light in range(4):
                 assert (PUBLIC / f'Lab/views/{angle}{time}{furniture}{light}.jpg').is_file()
+if 'models/quality-v2/' in (PUBLIC / 'journey.js').read_text():
+    subprocess.run([sys.executable, str(ROOT / 'scripts/check_quality_v2.py')], cwd=ROOT, check=True)
 if '--tracked' in sys.argv:
     shipped = [str(path.relative_to(ROOT)) for path in PUBLIC.rglob('*') if path.is_file()]
     result = subprocess.run(['git', 'ls-files', '--error-unmatch', '--', *shipped], cwd=ROOT, text=True, capture_output=True)

@@ -3,8 +3,12 @@
 (() => {
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const options = {view:['front','side','center'], light:['day','night'], display:['tv','projector','none'], style:['program','warm','cool','globes']};
-  const state = {view:'front',light:'day',display:'tv',style:'program',ac:true,cabinets:true,seating:true,table:true};
+  const enhancedInterior = params.get('quality') !== 'baseline';
+  let interiorQuality = null, interiorReference = null;
+  let presentation = params.get('mode') === 'planning' ? 'planning' : 'illustration';
+  document.body.dataset.presentation = presentation;
+  const options = {view:['front','side','center'], light:['day','night'], display:['tv','projector','none'], style:['program','warm','cool','globes'], sprinkler:['none','white','timberclad']};
+  const state = {view:'front',light:'day',display:'tv',style:'globes',sprinkler:'white',ac:true,cabinets:true,seating:true,table:true};
   for (const [key, values] of Object.entries(options)) if (values.includes(params.get(key))) state[key] = params.get(key);
   const names = {day:'יום',night:'לילה',front:'מהכניסה',side:'מהצד',center:'במרכז',tv:'טלוויזיה',projector:'מקרן ומסך',none:'ללא מסך'};
   const groupNames = ['Structure','Equipment_AC','Equipment_Cabinets','Equipment_TV','Equipment_Projector','Equipment_Screen','Furniture_Seating','Furniture_Table','Lighting_Ceiling','Lighting_Wall','Lighting_Globes'];
@@ -13,20 +17,22 @@
   let loadingPromise = null, updateCount = 0, renderedFrames = 0, pendingFrame = 0;
   let yaw = 0, pitch = 0.01, lastError = null, loadAttempt = 0, fallbackToken = 0;
   const video = $('approach-video');
+  const illustrations = window.createOLOIllustrations({announce, initial:params.get('sprinkler')});
   const api = {
     get ready(){return readiness === 'ready';}, get readiness(){return readiness;},
+    get presentation(){return presentation;}, get illustration(){return illustrations.stats;}, setPresentation,
     get stage(){return stage;}, get state(){return {...state};}, get scene(){return scene;},
     get camera(){return camera;}, get renderer(){return renderer;}, get groups(){return groups;},
     get groupVisibility(){return Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.visible]));},
     get cameraAngle(){return {yaw,pitch};}, get updateCount(){return updateCount;},
     get renderedFrames(){return renderedFrames;}, get error(){return lastError;},
     get videoDuration(){return Number.isFinite(video.duration)?video.duration:null;},
-    get lights(){return lights;}, setStage, setState, retry:()=>loadInterior(true)
+    get reference(){return interiorReference?.stats || null;}, get lights(){return lights;}, get quality(){return interiorQuality?.stats || {version:'baseline'};}, setStage, setState, retry:()=>loadInterior(true)
   };
   window.OLO = api;
 
   function announce(text){$('journey-status').textContent = text;}
-  function focusInterior(){const canvas = $('canvas-host').querySelector('canvas'); if (canvas && stage === 'interior' && readiness === 'ready') canvas.focus({preventScroll:true});}
+  function focusInterior(){const canvas = $('canvas-host').querySelector('canvas'); if (canvas && stage === 'interior' && presentation === 'planning' && readiness === 'ready') canvas.focus({preventScroll:true});}
   function setStage(next, {play = false, focus = true} = {}) {
     if (!['exterior','approach','interior'].includes(next)) return;
     const previous = stage;
@@ -80,7 +86,18 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden) video.pause();else invalidate();});
   $('retry').addEventListener('click',()=>loadInterior(true));
 
+  function setPresentation(value) {
+    if (!['illustration','planning'].includes(value)) return;
+    presentation=value; document.body.dataset.presentation=value;
+    updateUI();
+    if(value==='planning'&&stage==='interior')loadInterior();
+  }
+  document.querySelectorAll('button[data-presentation]').forEach(b=>b.addEventListener('click',()=>setPresentation(b.dataset.presentation)));
   function setState(patch) {
+    if(presentation==='illustration'){
+      if(Object.keys(patch).length===1&&['white','timberclad'].includes(patch.sprinkler))return illustrations.select(patch.sprinkler);
+      return false;
+    }
     for (const [key,value] of Object.entries(patch)) {
       if (options[key]?.includes(value)) state[key]=value;
       if (['ac','cabinets','seating','table'].includes(key) && typeof value === 'boolean' && readiness === 'ready') state[key]=value;
@@ -91,11 +108,28 @@
   document.querySelectorAll('[data-setting]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)setState({[b.dataset.setting]:b.dataset.value});}));
   document.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)setState({[b.dataset.toggle]:!state[b.dataset.toggle]});}));
   function updateUI() {
+    document.querySelectorAll('button[data-presentation]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.presentation===presentation)));
+    if(presentation==='illustration'){
+      $('canvas-host').hidden=true; $('preview').hidden=true; $('look-controls').hidden=true; $('loading').hidden=true; $('failure').hidden=true;
+      $('interior').setAttribute('aria-busy','false');
+      if(stage==='interior')illustrations.show();else illustrations.hide();
+      $('interaction-hint').textContent='הדמיות איכותיות שיצר בעל הפרויקט באמצעות AI. בחרו גמר ספרינקלרים או הגדילו לפרטים. זהו מבט קבוע, לא סיור תלת־ממדי.';
+      $('interior-panel').querySelector('.eyebrow').textContent='המחשת פנים ריאליסטית';
+      $('interior-panel').querySelector('h2').textContent='כך המרחב יכול להרגיש.';
+      if(stage==='interior'){
+        $('intro-text').textContent='שתי חלופות עיצוב במבט איכותי. לתכנון חופשי אפשר לעבור לתלת־ממד.';
+        if(!illustrations.stats.pending)announce('הדמיית AI · מבט קבוע ביום · ציוד וריהוט כפי שמופיעים בתמונה.');
+      }
+      return;
+    }
+    illustrations.hide();
+    $('interior-panel').querySelector('.eyebrow').textContent='כלי תכנון אינטראקטיבי';
+    $('interior-panel').querySelector('h2').textContent='המרחב, בדרך שלכם.';
     const ready = readiness === 'ready';
     document.querySelectorAll('[data-setting]').forEach(b=>{
       const key=b.dataset.setting,value=b.dataset.value;
       b.setAttribute('aria-pressed',String(state[key]===value));
-      b.disabled = !ready && (key === 'style' || value === 'none' || value === 'center');
+      b.disabled = !ready && (key === 'style' || key === 'sprinkler' || value === 'none' || value === 'center');
     });
     document.querySelectorAll('[data-toggle]').forEach(b=>{b.disabled=!ready;b.setAttribute('aria-pressed',String(state[b.dataset.toggle]));});
     $('look-controls').hidden=!ready;
@@ -105,7 +139,7 @@
     $('interaction-hint').textContent=ready?'גררו כדי להביט סביב, או השתמשו במקשי החצים כשהמבט ממוקד. נקודת המבט נשארת בתוך היורט.':'תצוגה מרונדרת מוכנה. ניתן להחליף יום, זווית ומסך; סיבוב וציוד עצמאי דורשים תלת־ממד.';
     if (!ready) updateFallback();
     if (stage === 'interior') {
-      if (ready) announce(`${names[state.light]} · ${names[state.view]} · ${names[state.display]} · גרירה למבט חופשי`);
+      if (ready) announce(interiorQuality?.stats.pending ? 'מעדכן תאורה…' : `${names[state.light]} · ${names[state.view]} · ${names[state.display]} · גרירה למבט חופשי`);
       else if(readiness === 'loading') announce('טוענים מודל תלת־ממדי. בינתיים מוצגת תמונה מרונדרת.');
       else announce('תצוגת גיבוי מרונדרת — ללא סיבוב חופשי או שינוי ציוד עצמאי.');
     }
@@ -121,6 +155,7 @@
     image.src=src;
   }
   async function loadInterior(force=false) {
+    if(presentation!=='planning'){updateUI();return;}
     if (readiness === 'ready' && !force) {resize();return;}
     if (loadingPromise) return loadingPromise;
     if (readiness === 'fallback' && !force) return;
@@ -140,7 +175,8 @@
         const timeout=setTimeout(()=>controller.abort(),45000);
         let data;
         try {
-          const response=await fetch('models/yurt.glb',{signal:controller.signal,cache:force?'reload':'default'});
+          const modelURL=enhancedInterior?'models/quality-v2/yurt.glb':'models/yurt.glb';
+          const response=await fetch(modelURL,{signal:controller.signal,cache:force?'reload':'default'});
           if(!response.ok)throw new Error(`GLB HTTP ${response.status}`);
           data=await response.arrayBuffer();
         } finally {clearTimeout(timeout);}
@@ -148,6 +184,8 @@
         if(attempt!==loadAttempt)return;
         const found={};
         for (const name of groupNames) {const group=gltf.scene.getObjectByName(name);if(!group) throw new Error(`Model group missing: ${name}`);found[name]=group;}
+        if(interiorReference){interiorReference.dispose();interiorReference=null;}
+        if(interiorQuality){interiorQuality.dispose();interiorQuality=null;}
         if(model){scene.remove(model);disposeModel(model);}
         model=gltf.scene;groups=found;
         model.traverse(obj=>{
@@ -161,6 +199,15 @@
           }
         });
         scene.add(model);
+        if(enhancedInterior){
+          const {createInteriorQuality}=await import('./interior-quality.js');
+          interiorQuality=await createInteriorQuality({THREE,renderer,model,groups,scene,lights,invalidate});
+          await interiorQuality.apply(state);
+        }
+        if(enhancedInterior){
+          const {createInteriorReference}=await import('./interior-reference.js');
+          interiorReference=await createInteriorReference({THREE,scene,model,groups,lights,renderer});
+        }
         readiness='ready';
         $('failure').hidden=true;
         applyState(true);
@@ -188,9 +235,10 @@
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.05;
     renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type=THREE.PCFShadowMap;
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(67,1,0.06,60);
+    camera.layers.enable(1);
     camera.rotation.order='YXZ';
     const canvas=renderer.domElement;
     canvas.tabIndex=0;
@@ -248,6 +296,7 @@
     const wall=state.style==='program'||state.style==='warm';
     const globes=state.style==='globes';
     visibility('Lighting_Ceiling',ceiling);visibility('Lighting_Wall',wall);visibility('Lighting_Globes',globes);
+    if(interiorReference)interiorReference.apply(state);
     const day=state.light==='day';
     scene.background=day?skies.day:skies.night;
     scene.environmentIntensity=day?0.55:0.13;
@@ -267,6 +316,9 @@
       }});
     }
     renderer.toneMappingExposure=day?1.0:1.12;
+    if(interiorQuality)interiorQuality.apply(state).then(()=>{invalidate();updateUI();}).catch(error=>{
+      lastError=String(error);announce('מפת התאורה לא נטענה. נסו מצב אחר או טענו מחדש.');
+    });
     if(reset||appliedView!==state.view){
       const points={front:[0,1.55,3.5,0,.01],side:[3.2,1.55,1.8,.56,.015],center:[0,1.55,.1,0,.04]};
       const [x,y,z,angle,elevation]=points[state.view];camera.position.set(x,y,z);yaw=angle;pitch=elevation;appliedView=state.view;
@@ -305,8 +357,8 @@
     renderer.setSize(Math.round(box.width),Math.round(box.height),false);camera.aspect=box.width/box.height;camera.updateProjectionMatrix();invalidate();
   }
   function invalidate(){
-    if(pendingFrame||readiness!=='ready'||stage!=='interior'||document.hidden)return;
-    pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;if(readiness==='ready'&&stage==='interior'){renderer.render(scene,camera);renderedFrames++;}});
+    if(pendingFrame||presentation!=='planning'||readiness!=='ready'||stage!=='interior'||document.hidden)return;
+    pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;if(presentation==='planning'&&readiness==='ready'&&stage==='interior'){renderer.render(scene,camera);renderedFrames++;}});
   }
   updateUI();
   // Old validated view/light/display links arrive at the same canonical shell.

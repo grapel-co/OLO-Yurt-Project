@@ -1,0 +1,261 @@
+{
+  "version": "quality-v2-local",
+  "model": "yurt.glb",
+  "materials": {
+    "pine": {
+      "materialNames": [
+        "GLB oak floor image grain"
+      ],
+      "color": "#ffffff",
+      "metalness": 0,
+      "roughness": 1,
+      "normalScale": [
+        0.18,
+        0.18
+      ],
+      "envMapIntensity": 0.85,
+      "repeat": [
+        1,
+        2.7027027
+      ],
+      "wrapS": "ClampToEdgeWrapping",
+      "wrapT": "RepeatWrapping",
+      "rotation": 0,
+      "offset": [
+        0,
+        0
+      ],
+      "referenceTileMeters": [
+        0.179,
+        0.74
+      ],
+      "physicalRepeatRule": "U=1 per board; V=actual plank length in metres / 0.740. Default V is for a 2.0 m segment. Clone textures/material per board or UV-normalized length group; do not mutate a globally shared texture per mesh. Deterministic V phase per plank, shared across all three maps, e.g. fract(index*0.61803398875), to avoid identical adjacent knots. Never tile U across individual boards.",
+      "provenance": "coated_pine scan, one no-join strip, warm light photographic recolor; source is worn/coated, not a new exact-match pine scan.",
+      "maps": {
+        "basecolor": "maps/pine_basecolor.jpg",
+        "normal": "maps/pine_normal_gl.jpg",
+        "roughness": "maps/pine_roughness.jpg"
+      }
+    },
+    "painted_wood": {
+      "materialNames": [
+        "GLB neutral off-white painted structure"
+      ],
+      "color": "#ffffff",
+      "metalness": 0,
+      "roughness": 1,
+      "normalScale": [
+        0.035,
+        0.035
+      ],
+      "envMapIntensity": 0.5,
+      "repeat": [
+        1,
+        4
+      ],
+      "wrapS": "ClampToEdgeWrapping",
+      "wrapT": "RepeatWrapping",
+      "rotation": 0,
+      "offset": [
+        0,
+        0
+      ],
+      "referenceTileMeters": [
+        0.179,
+        0.74
+      ],
+      "physicalRepeatRule": "Grain follows timber length, V; repeatV=length/.740 where local UV0 is normalized; default 4 assumes 2.96 m beam. Audit each mixed UV orientation before applying.",
+      "provenance": "Same pine photographic grain, near-white low-contrast recolor and higher remapped roughness, not photographed painted pine.",
+      "maps": {
+        "basecolor": "maps/painted_wood_basecolor.jpg",
+        "normal": "maps/pine_normal_gl.jpg",
+        "roughness": "maps/painted_wood_roughness.jpg"
+      }
+    },
+    "canvas": {
+      "materialNames": [
+        "GLB ivory woven canvas"
+      ],
+      "color": "#ffffff",
+      "metalness": 0,
+      "roughness": 1,
+      "normalScale": [
+        0.16,
+        0.16
+      ],
+      "envMapIntensity": 0.35,
+      "repeat": [
+        12,
+        12
+      ],
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "rotation": 0,
+      "offset": [
+        0,
+        0
+      ],
+      "referenceTileMeters": [
+        0.270708,
+        0.2713
+      ],
+      "physicalRepeatRule": "One source tile approx .271 m square. For a UV 0..1 patch measuring width W and length L metres use repeat=(W/.270708,L/.271300). Default 12x12 is a starting value for about 3.25 m-square normalized patch, NOT verified on mixed roof UVs. Divide into UV/mesh groups if roof radial UV stretches; no one repeat can fix a distorted unwrap.",
+      "provenance": "Photographed rough_linen weave recolored ivory, a canvas-like stand-in, not the actual yurt canvas.",
+      "maps": {
+        "basecolor": "maps/canvas_basecolor.jpg",
+        "normal": "maps/canvas_normal_gl.jpg",
+        "roughness": "maps/canvas_roughness.jpg"
+      }
+    },
+    "upholstery": {
+      "materialNames": [
+        "GLB sage gray woven upholstery"
+      ],
+      "color": "#ffffff",
+      "metalness": 0,
+      "roughness": 1,
+      "normalScale": [
+        0.24,
+        0.24
+      ],
+      "envMapIntensity": 0.4,
+      "repeat": [
+        2,
+        2
+      ],
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "rotation": 0,
+      "offset": [
+        0,
+        0
+      ],
+      "referenceTileMeters": [
+        0.270708,
+        0.2713
+      ],
+      "physicalRepeatRule": "Default 2x2 for approximately .54 m-square seat panel; repeat=(panel width/.270708,panel height/.271300). Seat base/back and side strips must use separate physical scale when their UV0 ranges differ.",
+      "provenance": "Same photographed rough_linen weave recolored gray sage; not a scan of reference seating. Original photo/video does not resolve thread microstructure well enough to certify weave identity.",
+      "maps": {
+        "basecolor": "maps/upholstery_basecolor.jpg",
+        "normal": "maps/canvas_normal_gl.jpg",
+        "roughness": "maps/upholstery_roughness.jpg"
+      }
+    }
+  },
+  "states": {
+    "day_program": {
+      "file": "lightmaps/day_program.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 4.0,
+        "wall": 2.5,
+        "globes": 0
+      },
+      "bytes": 1150099,
+      "occupied_linear_mean": 0.3163558542728424,
+      "clipped_fraction": 0.00020345846842975636
+    },
+    "day_warm": {
+      "file": "lightmaps/day_warm.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 0,
+        "wall": 5.0,
+        "globes": 0
+      },
+      "bytes": 1173246,
+      "occupied_linear_mean": 0.29543545842170715,
+      "clipped_fraction": 0.00023743603265752569
+    },
+    "day_cool": {
+      "file": "lightmaps/day_cool.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 4.5,
+        "wall": 0,
+        "globes": 0
+      },
+      "bytes": 1146665,
+      "occupied_linear_mean": 0.3031906485557556,
+      "clipped_fraction": 0.00019613396356628514
+    },
+    "day_globes": {
+      "file": "lightmaps/day_globes.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 0,
+        "wall": 0,
+        "globes": 0.18
+      },
+      "bytes": 1122551,
+      "occupied_linear_mean": 0.4160967767238617,
+      "clipped_fraction": 0.00020386538536661588
+    },
+    "night_program": {
+      "file": "lightmaps/night_program.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 4.0,
+        "wall": 2.5,
+        "globes": 0
+      },
+      "bytes": 1124266,
+      "occupied_linear_mean": 0.05323725938796997,
+      "clipped_fraction": 2.4415016211570764e-06
+    },
+    "night_warm": {
+      "file": "lightmaps/night_warm.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 0,
+        "wall": 5.0,
+        "globes": 0
+      },
+      "bytes": 1103807,
+      "occupied_linear_mean": 0.03231685608625412,
+      "clipped_fraction": 2.9501477922314673e-05
+    },
+    "night_cool": {
+      "file": "lightmaps/night_cool.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 4.5,
+        "wall": 0,
+        "globes": 0
+      },
+      "bytes": 1035372,
+      "occupied_linear_mean": 0.04007205367088318,
+      "clipped_fraction": 0.0
+    },
+    "night_globes": {
+      "file": "lightmaps/night_globes.png",
+      "scale": 8,
+      "weights": {
+        "ceiling": 0,
+        "wall": 0,
+        "globes": 0.18
+      },
+      "bytes": 1172975,
+      "occupied_linear_mean": 0.15297818183898926,
+      "clipped_fraction": 1.2207508105785382e-06
+    }
+  },
+  "uvChannel": 1,
+  "encoding": "sRGB(linear diffuse response / 8)",
+  "threeRevision": "187",
+  "threeLightMapIntensity": "8 * Math.PI (r187 removed older lightmap PI factor)",
+  "paddingExtendedPixels": 6,
+  "sources": [
+    "https://polyhaven.com/a/coated_pine",
+    "https://polyhaven.com/a/rough_linen",
+    "https://polyhaven.com/license"
+  ],
+  "denoising": "OpenImageDenoise RT HDR on float irradiance components; RTLightmap rejected by installed bundle",
+  "limits": [
+    "Recoloured CC0 material stand-ins, not scans of the target yurt",
+    "Lightmaps contain static direct+indirect diffuse only, no removable equipment shadows",
+    "Art-directed luminaire weights, not measured photometry",
+    "New albedo changes prior bounce-colour accuracy"
+  ]
+}

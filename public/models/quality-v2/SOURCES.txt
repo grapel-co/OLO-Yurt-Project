@@ -1,0 +1,14 @@
+Photographic material derivatives used by the local quality-v2 candidate
+
+Source assets: Poly Haven coated_pine and rough_linen.
+https://polyhaven.com/a/coated_pine
+https://polyhaven.com/a/rough_linen
+License: CC0 1.0. Primary license: https://polyhaven.com/license
+Coated pine: Charlotte Baglioni (Scanning), Rico Cilliers (Processing).
+Rough linen: colormass (Photography), Rico Cilliers (Processing).
+
+Maps are cropped, reoriented and recoloured photographic derivatives, not scans of the actual yurt or a measured material match. Painted wood is a photographic pine derivative; canvas and upholstery are recoloured linen. The low table also uses the pine derivative as a design material, replacing the former synthetic oak-like pattern; it is not an oak-identification claim.
+
+Static lighting was computed in Blender Cycles (direct + indirect diffuse, without receiving-surface albedo), denoised with locally installed OpenImageDenoise RT HDR, then mixed and encoded with an explicit scale. Only canvas/floor receive the atlas in the app; thin structure remains dynamic to avoid atlas undersampling seams. No removable-equipment shadows are baked into those surfaces. Runtime contact shadows are added separately.
+
+This is a design proposal, not photographic reconstruction or certified installation/lighting calculation.
