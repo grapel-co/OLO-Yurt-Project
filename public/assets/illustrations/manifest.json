@@ -4,21 +4,37 @@
   "time_of_day": "day",
   "equipment": "fixed as depicted; no independent equipment editing in image mode",
   "images": {
-    "white": {
-      "file": "white.webp",
-      "sha256": "d205cfdec7bdc8c4fe38f696fe6ac09d81d2c1abb54f92ea21f61dcf18ea613b",
-      "source_sha256": "68bef6e13d86d8589ca2fa2848f88483d509575fc07a2f0b0590f52deb45a39e",
+    "cylinders-white": {
+      "file": "cylinders-white.webp",
+      "sha256": "d1ae0f6be5f272853fc1480793c6793c3ac3283652bd6a27561e3ae19aa8e977",
+      "source_sha256": "88713316353d0ac168b41c8966e19a57fc0382166d890978e142727f93c4a040",
       "width": 2048,
       "height": 1152,
-      "bytes": 446108
+      "bytes": 379280
+    },
+    "cylinders-timberclad": {
+      "file": "cylinders-timber.webp",
+      "sha256": "cfdc5b9aa04793681fbf6d99aba821aa4fa875130ec3fe32ed9b8a463f8ce28a",
+      "source_sha256": "48957908f16435c00d4ec02bf935588a67eb672f63057a0faf871f2f6bbc90ec",
+      "width": 2048,
+      "height": 1152,
+      "bytes": 497810
+    },
+    "white": {
+      "file": "white.webp",
+      "sha256": "917e28e0038f2036184d0e4e22dcc28203f86448f84f3ad9b41a1b01e21537cd",
+      "source_sha256": "19a0e9ae76c836f9de9770eab00bc702c610b8bef30086604a8a95ef6d57d896",
+      "width": 2048,
+      "height": 1152,
+      "bytes": 494236
     },
     "timberclad": {
       "file": "timber.webp",
-      "sha256": "c8397093c8656a12a4356b430e19f69740c8daec7e6cdad32a0debe5ebe45b0c",
-      "source_sha256": "77daaf439fdeb4c35bba6c22a7ef9085b2b6d0e83208ae620fb185032fe3fd3d",
+      "sha256": "26628dcf07a8e34e8dcaeaa11fa3fec6b10f3875e4ecedaa063f97f05257ec3b",
+      "source_sha256": "948c1bac14b8cd60f795f0c792d24d2db4ef8759d7c41a5a30f0592cd8618ad4",
       "width": 2048,
       "height": 1152,
-      "bytes": 461156
+      "bytes": 491248
     }
   }
 }

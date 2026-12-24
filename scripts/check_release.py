@@ -52,14 +52,19 @@ assert len(re.findall(r'<fieldset data-planning-only>', main)) == 6
 illustrations = PUBLIC / 'assets/illustrations'
 manifest = json.loads((illustrations / 'manifest.json').read_text())
 assert manifest['fixed_view'] is True and manifest['time_of_day'] == 'day'
-assert set(manifest['images']) == {'white', 'timberclad'}
+expected = {'white': 'white.webp', 'timberclad': 'timber.webp',
+            'cylinders-white': 'cylinders-white.webp', 'cylinders-timberclad': 'cylinders-timber.webp'}
+assert set(manifest['images']) == set(expected)
+assert set(re.findall(r'data-image-state="([^"]+)"', main)) == {'white', 'timberclad'}
+assert set(re.findall(r'data-image-light="([^"]+)"', main)) == {'globes', 'cylinders'}
+assert not list(illustrations.glob('*.jpeg')), 'Source JPEGs belong outside public/'
 for variant, info in manifest['images'].items():
     payload = (illustrations / info['file']).read_bytes()
     assert payload[:4] == b'RIFF' and payload[8:12] == b'WEBP'
     assert hashlib.sha256(payload).hexdigest() == info['sha256'], variant
     assert len(payload) == info['bytes'] and len(payload) < 1_000_000
-    assert f'data-image-state="{variant}"' in main
-print('PASS: photo-first; 2 verified AI illustrations; fixed states disclosed; planning controls separated')
+    assert info['file'] == expected[variant], variant
+print('PASS: photo-first; four verified AI illustrations; fixed states disclosed; planning controls separated')
 for name in ('realism.html', 'OLO_Studio.html', 'Lab/index.html'):
     data = (PUBLIC / name).read_text()
     assert len(data) < 3000, f'{name} remains a competing standalone interface'

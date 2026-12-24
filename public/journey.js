@@ -95,7 +95,7 @@
   document.querySelectorAll('button[data-presentation]').forEach(b=>b.addEventListener('click',()=>setPresentation(b.dataset.presentation)));
   function setState(patch) {
     if(presentation==='illustration'){
-      if(Object.keys(patch).length===1&&['white','timberclad'].includes(patch.sprinkler))return illustrations.select(patch.sprinkler);
+      if(Object.keys(patch).length===1&&['white','timberclad'].includes(patch.sprinkler))return illustrations.selectPipe(patch.sprinkler);
       return false;
     }
     for (const [key,value] of Object.entries(patch)) {
